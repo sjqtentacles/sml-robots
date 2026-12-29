@@ -125,14 +125,14 @@ examples/
   demo.sml      parse + access/crawl-delay/sitemap walkthrough
 test/
   harness.sml   shared assertion harness
-  test.sml      RFC 9309 parsing + matching vectors (84 checks)
+  test.sml      RFC 9309 parsing + matching vectors (86 checks)
   entry.sml / main.sml
 tools/polybuild Poly/ML build wrapper
 ```
 
 ## Tests
 
-84 deterministic checks against real robots.txt fragments and RFC 9309 access
+86 deterministic checks against real robots.txt fragments and RFC 9309 access
 decisions: longest-match precedence (specific `Allow` over broad `Disallow`),
 `Allow`-wins-ties, user-agent selection (specific over `*`, case-insensitive,
 prefix product tokens), `*` and `$` path patterns, the `/` vs `/$` root case,

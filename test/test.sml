@@ -197,6 +197,10 @@ struct
       val () = checkBool "$ inside a rule is literal" (true, hit "/a$b" "/a$bc")
       val () = checkBool "precedence uses the normalised length"
                  (true, allowed (R.parse "User-agent: *\nDisallow: /%62%61\nAllow: /ba\n") "bot" "/ba")
+      val () = checkBool "a literal $ counts once towards the length"
+                 (true, allowed (R.parse "User-agent: *\nDisallow: /a$bc\nAllow: /a*bcd\n") "bot" "/a$bcd")
+      val () = checkBool "and so does a trailing $"
+                 (false, allowed (R.parse "User-agent: *\nAllow: /a*c\nDisallow: /abc$\n") "bot" "/abc")
       val () = checkBool "groups keep the rule text as written"
                  (true, #rules (hd (R.groups (R.parse "User-agent: *\nAllow: /%7ejoe\n")))
                         = [R.Allow "/%7ejoe"])

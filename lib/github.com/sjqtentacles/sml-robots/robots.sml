@@ -234,7 +234,8 @@ struct
           (* an empty pattern imposes no restriction (matches nothing). *)
           if raw = "" orelse not (globMatch (pat, path, anchored)) then best
           else
-            let val len = String.size pat + (if anchored then 1 else 0) in
+            (* a `$` counts as one octet, although compilePat encodes it *)
+            let val len = String.size (normalize (fn _ => false) raw) in
               case best of
                 NONE => SOME (len, isAllow)
               | SOME (bl, _) =>
