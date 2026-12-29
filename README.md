@@ -20,13 +20,18 @@ deterministically. The same inputs always produce the same outputs under
 - **Matching** follows RFC 9309 section 2.2:
   - user-agent selection is **case-insensitive**; a group token matches when
     it is a prefix of the crawler's product token; the **longest matching
-    token wins**; `*` is the fallback group;
-  - among the selected group's rules, the rule with the **longest matching
-    path pattern wins**; ties go to **`Allow`**;
+    token wins**; `*` is the fallback group; groups that tie for the longest
+    token have their rules combined;
+  - among the selected rules, the rule with the **longest matching path
+    pattern wins**; ties go to **`Allow`**;
   - path patterns support `*` (any run of characters) and a trailing `$`
     (end-of-path anchor); an empty `Disallow` imposes no restriction;
-  - paths are matched case-sensitively; with no matching rule, access is
-    allowed.
+  - rule and request paths are compared after normalising percent-encoding
+    (`/%7Ejoe` equals `/~joe`, `%3c` equals `%3C`, raw UTF-8 equals its
+    escaped form; reserved characters stay as written, so `/` and `%2F`
+    differ);
+  - paths are matched case-sensitively; an empty path means `/`, and
+    `/robots.txt` is always allowed; with no matching rule, access is allowed.
 
 > **Scope note.** This library is intentionally dependency-free and covers
 > robots.txt only. It does **not** parse `sitemap.xml` (which would require an
@@ -120,19 +125,20 @@ examples/
   demo.sml      parse + access/crawl-delay/sitemap walkthrough
 test/
   harness.sml   shared assertion harness
-  test.sml      RFC 9309 parsing + matching vectors (31 checks)
+  test.sml      RFC 9309 parsing + matching vectors (84 checks)
   entry.sml / main.sml
 tools/polybuild Poly/ML build wrapper
 ```
 
 ## Tests
 
-31 deterministic checks against real robots.txt fragments and RFC 9309 access
+84 deterministic checks against real robots.txt fragments and RFC 9309 access
 decisions: longest-match precedence (specific `Allow` over broad `Disallow`),
 `Allow`-wins-ties, user-agent selection (specific over `*`, case-insensitive,
 prefix product tokens), `*` and `$` path patterns, the `/` vs `/$` root case,
 empty-`Disallow` allow-all, `Crawl-delay` (integer and fractional, per-group),
-`Sitemap` collection, comment/whitespace handling, and ruleless files. Run
+`Sitemap` collection, comment/whitespace handling, ruleless files, combined
+groups, percent-encoding, and malformed input. Run
 `make all-tests` to verify byte-identical output under both compilers.
 
 ## License
