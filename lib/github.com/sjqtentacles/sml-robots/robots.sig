@@ -18,12 +18,19 @@
    Matching follows RFC 9309 section 2.2:
      - user-agent selection is case-insensitive; a group token matches when it
        is a prefix of the crawler's product token; the longest matching token
-       wins; `*` is the fallback group;
-     - among the selected group's rules, the rule with the longest matching
-       path pattern wins; ties go to `Allow`;
+       wins; `*` is the fallback group; when several groups tie for the
+       longest token, their rules are combined;
+     - among the selected rules, the rule with the longest matching path
+       pattern wins; ties go to `Allow`;
      - path patterns support `*` (any run of characters) and a trailing `$`
        (end-of-path anchor); an empty `Disallow` imposes no restriction;
-     - paths are matched case-sensitively; with no matching rule, access is
+     - rule and request paths are compared after normalising percent-encoding:
+       escaped unreserved characters are decoded, hex digits are upper-cased
+       and octets above 0x7F are encoded; reserved characters stay as written,
+       so `/` and `%2F` differ; `%2A` and `%24` in a rule match a literal `*`
+       and `$`;
+     - paths are matched case-sensitively; an empty path means `/`;
+       `/robots.txt` is always allowed; with no matching rule, access is
        allowed. *)
 
 signature ROBOTS =
@@ -48,6 +55,8 @@ sig
   (* RFC 9309 access decision for a user agent and request path. *)
   val isAllowed : robots -> { userAgent : string, path : string } -> bool
 
-  (* `Crawl-delay` for the group matching the user agent, if any. *)
+  (* `Crawl-delay` for the group matching the user agent, if any: the first one
+     when several groups match. Only `digits`, `digits.digits` and `.digits`
+     are accepted; any other value is ignored. *)
   val crawlDelay : robots -> string -> real option
 end
